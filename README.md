@@ -349,15 +349,18 @@ src/main/java/com/hugabuga/api/
 └── service/       Regras de negócio, JWT, armazenamento de fotos e tarefas agendadas
 src/main/resources/
 ├── application.yml / application-dev.yml
-└── db/migration/  V1__schema.sql, V2__dados_iniciais.sql
+└── db/migration/  V1__schema.sql, V2__dados_iniciais.sql, V3__horarios_atividade.sql
 ```
 
 ## Tarefas agendadas
 
-`TarefasAgendadas` tem dois jobs (habilitados por `@EnableScheduling` em `MainApplication`):
+`TarefasAgendadas` tem três jobs (habilitados por `@EnableScheduling` em `MainApplication`):
 
 - a cada 1 minuto: expira reservas `PENDENTE` e Pix vencidos, liberando a toca e os lugares do combo;
-- todo dia às 03:00 (America/Sao_Paulo): conclui estadias com check-out passado (o que libera a avaliação).
+- todo dia às 03:00 (America/Sao_Paulo): conclui estadias com check-out passado (o que libera a avaliação);
+- ao subir a API e todo dia às 03:15: cria as sessões das atividades que faltam nos próximos 30 dias
+  (`hugabuga.regras.sessoes-dias-a-frente`), a partir dos horários fixos da tabela `horario_atividade` (V3).
+  Sessões que já existem não são alteradas.
 
 ## Observações
 
