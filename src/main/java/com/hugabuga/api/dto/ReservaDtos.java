@@ -83,7 +83,7 @@ public final class ReservaDtos {
                              ComboSelecionadoRes combo, String cupom,
                              String pedidoEspecial, boolean lateCheckout, int valorDiarias, int valorExtras,
                              int valorCombo, int desconto, int total, boolean pago,
-                             OffsetDateTime checkinOnlineEm) {}
+                             OffsetDateTime checkinOnlineEm, String fotoUrl) {}
 
     public record AlterarDatasReq(@NotNull LocalDate checkIn, @NotNull LocalDate checkOut) {}
 
