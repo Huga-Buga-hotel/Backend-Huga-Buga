@@ -68,6 +68,8 @@ public class SecurityConfig {
                         .requestMatchers("/error", API + "/health", API + "/docs", API + "/docs/**",
                                 API + "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**",
                                 "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                        // fotos das cavernas (arquivos estáticos em src/main/resources/static/fotos)
+                        .requestMatchers(HttpMethod.GET, "/fotos/**").permitAll()
 
                         // --- Auth: cadastro, login e refresh livres; logout exige login ---
                         .requestMatchers(HttpMethod.POST, API + "/auth/cadastro", API + "/auth/login", API + "/auth/refresh",

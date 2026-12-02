@@ -35,6 +35,14 @@ spring:
       # front não mandar (ex.: "lembrar", "pertoFogueira", "cadeirinhas") vale false/0, como nos DTOs.
       fail-on-null-for-primitives: false
 
+  # Fotos das cavernas (static/fotos): o navegador e o app guardam por 7 dias
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          max-age: 7d
+          cache-public: true
+
   # Upload das fotos das avaliações. O padrão do Spring é 1 MB por arquivo.
   servlet:
     multipart:
