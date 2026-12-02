@@ -24,5 +24,7 @@ public class Atividade {
     @Enumerated(EnumType.STRING) @Column(nullable = false) private CobrancaAtividade cobranca;
     /** Ex.: "MAIS AMADA PELAS CRIANÇAS". */
     private String destaque;
+    /** Relativa à raiz do servidor, como as das cavernas. */
+    private String fotoUrl;
     private boolean ativa = true;
 }

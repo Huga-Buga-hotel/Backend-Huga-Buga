@@ -15,7 +15,7 @@ public final class AtividadeDtos {
 
     public record AtividadeRes(UUID id, String nome, CategoriaAtividade categoria, String descricao,
                                int duracaoMin, Integer idadeMin, Integer idadeMax, int precoCentavos,
-                               String cobranca, String destaque) {}
+                               String cobranca, String destaque, String fotoUrl) {}
 
     public record CatalogoRes(List<AtividadeRes> itens, Map<String, Long> contagemPorCategoria) {}
 

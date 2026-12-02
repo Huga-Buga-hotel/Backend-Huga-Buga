@@ -50,6 +50,7 @@ public class ReservaService {
     private final UnidadeCavernaRepository unidades;
     private final CavernaRepository cavernas;
     private final CavernaService cavernaService;
+    private final FotoCavernaRepository fotos;
     private final HospedeReservaRepository hospedes;
     private final ExtraRepository extras;
     private final ReservaExtraRepository reservaExtras;
@@ -640,11 +641,12 @@ public class ReservaService {
                 e.getPrecoUnitarioCentavos(), e.getSubtotalCentavos())).toList();
         String cupom = r.getCupomId() == null ? null : cupons.findById(r.getCupomId()).map(Cupom::getCodigo).orElse(null);
         boolean pago = pagamentos.findByReservaId(r.getId()).stream().anyMatch(p -> p.getStatus() == StatusPagamento.APROVADO);
+        String capa = fotos.findByCavernaIdOrderByOrdem(c.getId()).stream().findFirst().map(FotoCaverna::getUrl).orElse(null);
         return new ReservaRes(r.getCodigo(), r.getStatus(), c.getId(), c.getNome(), unidade, r.getCheckIn(), r.getCheckOut(),
                 noites(r), r.getAdultos(), r.getCriancas(), r.getExpiraEm(), r.isProrrogada(), r.getResponsavelNome(),
                 r.getResponsavelEmail(), r.getResponsavelCelular(), hs, exs, comboRes(r), cupom, r.getPedidoEspecial(),
                 r.isLateCheckout(), r.getValorDiarias(), r.getValorExtras(), r.getValorCombo(), r.getDesconto(),
-                r.getTotal(), pago, r.getCheckinOnlineEm());
+                r.getTotal(), pago, r.getCheckinOnlineEm(), capa);
     }
 
     // =====================================================================

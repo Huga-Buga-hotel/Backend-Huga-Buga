@@ -227,7 +227,8 @@ public class AtividadeService {
 
     private AtividadeRes toRes(Atividade a) {
         return new AtividadeRes(a.getId(), a.getNome(), a.getCategoria(), a.getDescricao(), a.getDuracaoMin(),
-                a.getIdadeMin(), a.getIdadeMax(), a.getPrecoCentavos(), a.getCobranca().name(), a.getDestaque());
+                a.getIdadeMin(), a.getIdadeMax(), a.getPrecoCentavos(), a.getCobranca().name(), a.getDestaque(),
+                a.getFotoUrl());
     }
 
     private SessaoRes toRes(SessaoAtividade s) {

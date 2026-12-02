@@ -390,8 +390,8 @@ src/main/java/com/hugabuga/api/
 └── service/       Regras de negócio, JWT, armazenamento de fotos e tarefas agendadas
 src/main/resources/
 ├── application.yml / application-dev.yml
-├── db/migration/  V1__schema.sql, V2__dados_iniciais.sql, V3__horarios_atividade.sql, V4__fotos_cavernas.sql
-└── static/fotos/  fotos das cavernas, servidas em /fotos/** (créditos em CREDITOS-FOTOS.md)
+├── db/migration/  V1__schema.sql, V2__dados_iniciais.sql, V3__horarios_atividade.sql, V4__fotos_cavernas.sql, V5__fotos_restantes.sql
+└── static/fotos/  fotos das cavernas, atividades e hotel, servidas em /fotos/** (créditos em CREDITOS-FOTOS.md)
 ```
 
 ## Tarefas agendadas
@@ -406,8 +406,8 @@ src/main/resources/
 
 ## Observações
 
-- Fotos das cavernas: 15 fotos livres do Unsplash, servidas pela própria API em `/fotos/cavernas/{slug}/{n}.jpg` (URL
-  relativa à raiz do servidor, como as das avaliações). Créditos em [`CREDITOS-FOTOS.md`](CREDITOS-FOTOS.md).
+- Fotos: 36 fotos livres do Unsplash, servidas pela própria API em `/fotos/cavernas/{slug}/{n}.jpg`,
+  `/fotos/atividades/{nome}.jpg` e `/fotos/hotel/{nome}.jpg` (URL relativa à raiz do servidor, como as das avaliações). Créditos em [`CREDITOS-FOTOS.md`](CREDITOS-FOTOS.md).
 - Login com Google/Apple (botões da tela de login) não está implementado: exige credenciais OAuth dos provedores.
 - "Esqueci a senha" gera o token, mas não envia e-mail (não há servidor SMTP); no perfil `dev` o token volta na resposta.
 - A busca sem conta tem um `TODO` de limitar tentativas por IP (o código `HB-XXXX` é curto).
