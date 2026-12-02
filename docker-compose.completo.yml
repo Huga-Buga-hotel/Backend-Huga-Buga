@@ -1,0 +1,35 @@
+# Ambiente completo em um comando: banco + API (docker-compose.yml) + chatbot + site.
+# Precisa dos repositórios lado a lado:
+#   Backend-Huga-Buga/   chatbot-huga-buga-hotel/   frontend-huga-buga/
+# Uso (nesta pasta, com GROQ_API_KEY no .env):
+#   docker compose -f docker-compose.yml -f docker-compose.completo.yml up -d --build
+
+services:
+  api:
+    environment:
+      CHATBOT_URL: http://chatbot:8000     # o chatbot em container, não o do host
+
+  chatbot:
+    build:
+      context: ${CHATBOT_DIR:-../chatbot-huga-buga-hotel}
+    image: hugabuga-chatbot
+    container_name: hugabuga-chatbot
+    restart: unless-stopped
+    environment:
+      GROQ_API_KEY: ${GROQ_API_KEY:?Defina GROQ_API_KEY no .env (https://console.groq.com/keys)}
+      BACKEND_URL: http://api:8080/api/v1  # as tools consultam a API pela rede interna
+      CHATBOT_TOKEN: ${CHATBOT_TOKEN:-}
+      TZ: America/Sao_Paulo
+    # Sem "ports": só a API fala com o chatbot
+
+  site:
+    build:
+      context: ${SITE_DIR:-../frontend-huga-buga}
+      args:
+        # Endereço da API visto pelo navegador (não pela rede do Docker); fica gravado no build
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8080/api/v1}
+    image: hugabuga-site
+    container_name: hugabuga-site
+    restart: unless-stopped
+    ports:
+      - "5173:80"                          # mesma porta do npm run dev, já liberada no CORS
