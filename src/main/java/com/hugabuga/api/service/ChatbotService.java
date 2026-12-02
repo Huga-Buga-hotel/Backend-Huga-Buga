@@ -152,6 +152,6 @@ public class ChatbotService {
     private static ApiException indisponivel() {
         return new ApiException(HttpStatus.BAD_GATEWAY, "CHATBOT_INDISPONIVEL", "Ugh! O Bugão está cochilando.",
                 "O assistente não respondeu agora e sua mensagem não foi processada. Tente de novo em instantes "
-                        + "ou fale com a recepção: (11) 99999-9999.");
+                        + "ou fale com a recepção: +55 54 3000-0000.");
     }
 }
