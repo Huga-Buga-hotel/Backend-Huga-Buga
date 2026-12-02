@@ -118,3 +118,4 @@ hugabuga:
     pix-minutos: 10                # validade do código Pix
     desconto-hospede-pct: 15       # desconto de hóspede no Banquete
     redefinir-senha-minutos: 30    # validade do link de "esqueci a senha"
+    sessoes-dias-a-frente: 30      # até quantos dias à frente o job cria sessões das atividades

@@ -6,6 +6,7 @@ import com.hugabuga.api.erro.ApiException;
 import com.hugabuga.api.model.*;
 import com.hugabuga.api.repository.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +32,8 @@ public class AtividadeService {
     private final ReservaMesaRepository mesas;
     private final AlertaVagaRepository alertas;
     private final ReservaService reservaService;
+
+    @Value("${hugabuga.regras.sessoes-dias-a-frente:30}") private int sessoesDiasAFrente;
 
     @Transactional(readOnly = true)
     public CatalogoRes catalogo(CategoriaAtividade categoria) {
@@ -193,6 +196,16 @@ public class AtividadeService {
                         "O Banquete", "Mesa para " + m.getPessoas() + " (" + m.getCodigo() + ")")));
         itens.sort(Comparator.comparing(AgendaItemRes::hora));
         return new AgendaRes(dia, itens);
+    }
+
+    /**
+     * Garante as sessões de hoje até {@code sessoes-dias-a-frente} dias, a partir dos horários fixos de cada
+     * atividade (job diário e ao subir a API). Sessões que já existem não são tocadas. Retorna quantas criou.
+     */
+    @Transactional
+    public int gerarSessoes() {
+        LocalDate hoje = Util.hoje();
+        return sessoes.gerarSessoes(hoje, hoje.plusDays(sessoesDiasAFrente));
     }
 
     /** Opcional no projeto: só grava o pedido, sem job de notificação. */
