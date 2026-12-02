@@ -34,7 +34,9 @@ docker compose up -d --build
 - PostgreSQL exposto em `localhost:5433` (para o pgAdmin/DBeaver)
 - Fotos das avaliações ficam no volume `hugabuga-uploads`
 
-- Chatbot: rode-o no host (`uvicorn app:app --port 8000` no repositório do chatbot); a API o encontra em
+- Chatbot: rode-o no host com `uvicorn app:app --host 0.0.0.0 --port 8000` (no repositório do chatbot). O
+  `--host 0.0.0.0` é obrigatório: sem ele o chatbot só escuta em `127.0.0.1` e o container da API não o alcança
+  (o chat responde "O Bugão está cochilando"). A API o encontra em
   `host.docker.internal:8000`
 
 > **Produção na AWS (EC2 + RDS + S3):** veja [`deploy/aws/README.md`](deploy/aws/README.md).
@@ -59,6 +61,36 @@ Na primeira execução o Flyway cria as tabelas (`V1__schema.sql`) e carrega os 
 curl http://localhost:8080/api/v1/health
 # {"status":"UP"}
 ```
+
+### Ambiente completo (API + chatbot + site + app)
+
+Os quatro repositórios lado a lado. Em terminais separados:
+
+```bash
+# 1. Banco + API (perfil dev: Pix aprova sozinho em 20 s e "esqueci a senha" devolve o token)
+cd Backend-Huga-Buga && cp .env.example .env && docker compose up -d --build
+curl http://localhost:8080/api/v1/health              # {"status":"UP"} (leva ~1 min na 1ª vez)
+
+# 2. Chatbot (precisa de GROQ_API_KEY no .env dele). --host 0.0.0.0 é obrigatório (ver acima)
+cd chatbot-huga-buga-hotel && cp .env.example .env    # coloque a sua GROQ_API_KEY
+uvicorn app:app --host 0.0.0.0 --port 8000
+
+# 3. Site
+cd frontend-huga-buga && npm install && npm run dev    # http://localhost:5173
+
+# 4. App: Android Studio, emulador (o debug já aponta para http://10.0.2.2:8080/api/v1/)
+```
+
+Contas de teste em [Dados de teste](#dados-de-teste). Para mostrar uma estadia **já concluída** (aba
+"Passadas" e "Avaliar estadia"), carregue o dado de demonstração da Marina:
+
+```bash
+docker compose exec -T db psql -U hugabuga -d hugabuga < scripts/demo/estadia-concluida.sql
+```
+
+Porta ocupada? A API usa 8080, o banco 5433, o chatbot 8000 e o site 5173. Para o chatbot em outra porta, rode o
+uvicorn com `--port 8001` e suba a API com `CHATBOT_URL=http://host.docker.internal:8001 docker compose up -d`.
+Para recomeçar do zero (apaga os dados): `docker compose down -v`.
 
 ### Perfil `dev`
 
