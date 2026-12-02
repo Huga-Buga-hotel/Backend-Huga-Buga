@@ -50,9 +50,7 @@ public class PagamentoService {
         if (existentes.stream().anyMatch(p -> p.getStatus() == StatusPagamento.APROVADO)) {
             throw Util.estadoInvalido("Esta reserva já foi paga.");
         }
-        Optional<Pagamento> pixAberto = existentes.stream()
-                .filter(p -> p.getMetodo() == MetodoPagamento.PIX && p.getStatus() == StatusPagamento.PENDENTE
-                        && p.getPixExpiraEm().isAfter(Util.agora())).findFirst();
+        Optional<Pagamento> pixAberto = existentes.stream().filter(PagamentoService::pixAguardando).findFirst();
         if (pixAberto.isPresent()) {
             if (req.metodo() == MetodoPagamento.PIX) return toRes(pixAberto.get(), r.getCodigo()); // devolve o mesmo Pix
             throw Util.estadoInvalido("Já existe um Pix aguardando pagamento. Pague-o ou espere ele expirar.");
@@ -76,9 +74,7 @@ public class PagamentoService {
         Reserva r = reservaService.carregarPorId(p.getReservaId());
         reservaService.verificarDono(r, s);
         // Perfil dev: o Pix simulado aprova sozinho após 20 s (o front consulta a cada 3 s)
-        if (dev() && p.getMetodo() == MetodoPagamento.PIX && p.getStatus() == StatusPagamento.PENDENTE
-                && p.getCriadoEm().plusSeconds(PIX_AUTO_SEGUNDOS_DEV).isBefore(Util.agora())
-                && p.getPixExpiraEm().isAfter(Util.agora())) {
+        if (dev() && pixAguardando(p) && p.getCriadoEm().plusSeconds(PIX_AUTO_SEGUNDOS_DEV).isBefore(Util.agora())) {
             aprovarPix(p, r);
         }
         return toRes(p, r.getCodigo());
@@ -170,6 +166,8 @@ public class PagamentoService {
 
     private void aprovarPix(Pagamento p, Reserva r) {
         if (p.getStatus() != StatusPagamento.PENDENTE) throw Util.estadoInvalido("Este Pix não está mais aguardando pagamento.");
+        // A diferença de uma alteração de datas fica PENDENTE sem código Pix: não há o que confirmar
+        if (p.getPixExpiraEm() == null) throw Util.estadoInvalido("Este pagamento não tem um código Pix para confirmar.");
         if (p.getPixExpiraEm().isBefore(Util.agora())) throw Util.estadoInvalido("Este Pix já expirou.");
         reservaService.confirmar(r); // AGUARDANDO_PAGAMENTO -> CONFIRMADA
         p.setStatus(StatusPagamento.APROVADO);
@@ -198,6 +196,15 @@ public class PagamentoService {
     }
 
     private boolean dev() { return env.acceptsProfiles(Profiles.of("dev")); }
+
+    /**
+     * Pix gerado e ainda válido. Um PIX PENDENTE sem validade é a diferença de uma alteração de datas (não tem código
+     * copia e cola): não conta como Pix aberto nem é aprovado sozinho.
+     */
+    private static boolean pixAguardando(Pagamento p) {
+        return p.getMetodo() == MetodoPagamento.PIX && p.getStatus() == StatusPagamento.PENDENTE
+                && p.getPixExpiraEm() != null && p.getPixExpiraEm().isAfter(Util.agora());
+    }
 
     private static boolean luhn(String n) {
         int soma = 0;

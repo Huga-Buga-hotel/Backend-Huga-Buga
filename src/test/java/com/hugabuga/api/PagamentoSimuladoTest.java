@@ -1,11 +1,13 @@
 package com.hugabuga.api;
 
 import com.hugabuga.api.dto.PagamentoDtos.PagamentoReq;
+import com.hugabuga.api.dto.ReservaDtos.AlterarDatasReq;
 import com.hugabuga.api.dto.PagamentoDtos.PagamentoRes;
 import com.hugabuga.api.dto.ReservaDtos.CupomReq;
 import com.hugabuga.api.dto.ReservaDtos.ReservaRes;
 import com.hugabuga.api.dto.ReservaDtos.Solicitante;
 import com.hugabuga.api.model.*;
+import com.hugabuga.api.service.Util;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 
@@ -208,5 +210,34 @@ class PagamentoSimuladoTest extends IntegrationTestBase {
         assertEquals(156000, p.valorCentavos());
         assertEquals(StatusReserva.CONFIRMADA, reserva(r.codigo()).getStatus());
         assertFalse(reservaService.voucher(r.codigo(), cliente).pago());
+    }
+
+    // ---------- diferença ao alterar datas ----------
+
+    /**
+     * Reserva paga com Pix e depois estendida: a diferença vira um pagamento PIX PENDENTE sem código nem validade.
+     * Consultar esse pagamento (o app e o histórico fazem isso) não pode derrubar a API com 503.
+     */
+    @Test
+    void diferencaDeAlterarDatasPagaComPixNaoQuebraConsultaNemSimulacao() {
+        ReservaRes r = criarPadrao(cliente);
+        PagamentoRes pix = pagamentoService.pagar(r.codigo(), pix(), cliente);
+        pagamentoService.simularConfirmacao(pix.id(), cliente);
+
+        var alterada = reservaService.alterarDatas(r.codigo(), new AlterarDatasReq(dias(30), dias(35)), cliente);
+        assertTrue(alterada.diferencaCentavos() > 0);
+        Pagamento diferenca = pagamentoRepository.findByReservaId(reserva(r.codigo()).getId()).stream()
+                .filter(x -> x.getStatus() == StatusPagamento.PENDENTE).findFirst().orElseThrow();
+        assertEquals(MetodoPagamento.PIX, diferenca.getMetodo());
+        assertNull(diferenca.getPixExpiraEm());
+        diferenca.setCriadoEm(Util.agora().minusMinutes(1)); // já passou dos 20 s da aprovação automática do dev
+        pagamentoRepository.saveAndFlush(diferenca);
+
+        PagamentoRes consultado = pagamentoService.consultar(diferenca.getId(), cliente);
+        assertEquals(StatusPagamento.PENDENTE, consultado.status());
+        assertEquals(alterada.diferencaCentavos(), consultado.valorCentavos());
+
+        var e = erro(() -> pagamentoService.simularConfirmacao(diferenca.getId(), cliente));
+        assertErro(e, HttpStatus.UNPROCESSABLE_ENTITY, "ESTADO_INVALIDO");
     }
 }
