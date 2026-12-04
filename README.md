@@ -55,7 +55,7 @@ docker run -d --name hugabuga-db \
 
 No Windows: `mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"`.
 
-Na primeira execução o Flyway cria as tabelas (`V1__schema.sql`) e carrega os dados iniciais (`V2__dados_iniciais.sql`).
+Na primeira execução o Flyway cria as tabelas (`V1__schema.sql`), carrega os dados iniciais (`V2__dados_iniciais.sql`) e aplica os horários das atividades e as fotos (`V3` a `V5`).
 
 ```bash
 curl http://localhost:8080/api/v1/health
@@ -75,7 +75,8 @@ docker compose -f docker-compose.yml -f docker-compose.completo.yml up -d --buil
 - Site em http://localhost:5173 e API em http://localhost:8080/api/v1/health
 - O chatbot não publica porta: só a API fala com ele, pela rede do Docker
 - A primeira vez demora vários minutos (o chatbot baixa o PyTorch e o modelo de embeddings); depois usa o cache
-- App: Android Studio, emulador (o debug já aponta para `http://10.0.2.2:8080/api/v1/`)
+- App: Android Studio, **emulador** (o debug já aponta para `http://10.0.2.2:8080/api/v1/`). Celular físico precisa de
+  outra URL: veja o README do `AppMobile`
 
 Contas de teste em [Dados de teste](#dados-de-teste). Para mostrar uma estadia **já concluída** (aba
 "Passadas" e "Avaliar estadia"), carregue o dado de demonstração da Marina:
@@ -87,6 +88,8 @@ docker compose exec -T db psql -U hugabuga -d hugabuga < scripts/demo/estadia-co
 Para parar, use os mesmos dois `-f` com `down`. Com `down -v` os dados são apagados e o ambiente recomeça do zero.
 
 Porta ocupada? O ambiente usa 8080 (API), 5173 (site) e 5433 (banco). A do banco muda com `DB_PORTA` no `.env`.
+Se outro projeto estiver na 8080, pare-o antes (`docker ps` mostra qual é): o site e o app falariam com a API errada e
+nada carregaria, nem as fotos.
 
 **Para desenvolver** o chatbot ou o site, rode só banco + API no Docker (opção 1) e o resto no terminal:
 
@@ -134,6 +137,7 @@ Sem o perfil `dev`, a aplicação **não sobe** se faltar alguma das obrigatóri
 |---|---|
 | Visitante | `marina.souza@example.com` / `Uga!Buga2026` |
 | Admin | `admin@hugabuga.example` / `Admin!Buga2026` |
+| CPF da Marina (pedido no checkout) | `123.456.789-09` |
 | Cupom | `UGABUGA10` (10% até 31/12/2026) |
 | Combos | `JANTAR_DA_TRIBO`, `BANQUETE_COMPLETO` |
 
